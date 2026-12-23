@@ -1,4 +1,3 @@
-
 {
   "facebookAccount": {
     "email": "",
@@ -16,14 +15,14 @@
   "nickNameBot": "—͞𝐁𝐫𝐢𝐬𝐭𝐲⎯♡︎🎀ᡣ𐭩",
   "prefix": "/",
   "enableTypingIndicator": true,
-  "notesTypingIndicator": "true = show 'is typing...' while the humanizer delay runs | false = skip the typing indicator but still wait delayMs.",
+  "notesTypingIndicator": "true = show 'is typing...' while the humanizer delay runs | false = skip the typing indicator but still wait delayMs. To reply with no delay at all, set humanizer.enable = false.",
   "humanizer": {
     "enable": true,
     "delayMs": 1000,
     "cooldownMs": 5500,
     "perCommand": true,
     "maxPerMinute": 20,
-    "notes": "delayMs = how long the bot waits before replying to a command; cooldownMs = minimum gap before the same command can run again in a thread."
+    "notes": "delayMs = how long the bot waits before replying to a command; the typing indicator lasts exactly this long. cooldownMs = min gap before the SAME command can run again in a thread. perCommand = true keys that cooldown per command, so different commands (/pp then /uid) all run back-to-back while the same command repeated is dropped; false reverts to a single per-thread cooldown. maxPerMinute = global accepted-command cap. typing = show the typing indicator during the delay (omit it and enableTypingIndicator is used instead). Set enable = false to reply instantly with no delay and no typing."
   },
   "noPrefix": {
     "enable": true,
@@ -64,7 +63,7 @@
   },
   "database": {
     "type": "sqlite",
-    "uriMongodb": "mongodb+srv://<USERNAME>:<NEW_PASSWORD>@<CLUSTER_URL>/?appName=Cluster0",
+    "uriMongodb": "mongodb+srv://eryxenxdb:eryxenxdbgoatv2@cluster0.523a3n0.mongodb.net/?appName=Cluster0",
     "autoSyncWhenStart": false,
     "autoRefreshThreadInfoFirstTime": true,
     "notes": "Recommended using 'mongodb' or 'sqlite'."
@@ -74,13 +73,13 @@
     "gmailAccount": {
       "email": "botofnexxo@gmail.com",
       "clientId": "848792512039-g3mlfd39p9ttu82ga4kahk6kadjr0hcp.apps.googleusercontent.com",
-      "clientSecret": "<NEW_GMAIL_CLIENT_SECRET>",
-      "refreshToken": "",
+      "clientSecret": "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",
+      "refreshToken": " ",
       "apiKey": ""
     },
     "gRecaptcha": {
       "siteKey": "6LfU0TUrAAAAAJVy_tm-q9xlEIEeyBK4N8VwuGdZ",
-      "secretKey": "<NEW_RECAPTCHA_SECRET>"
+      "secretKey": "6LfU0TUrAAAAAOR_CE7oZV-8Eo83LsJmb12-lWFb"
     }
   },
   "dashBoard": {
@@ -112,7 +111,7 @@
     "interval": 10,
     "url": "",
     "path": "/health",
-    "notes": "Prevents free hosts from spinning the service down by pinging its own public URL."
+    "notes": "Prevents free hosts (Render) from spinning the service down by pinging its own public URL. interval is in minutes (keep below 15). Leave url empty to auto-detect RENDER_EXTERNAL_URL / RENDER_EXTERNAL_HOSTNAME; on a VPS set url to your public address or leave it empty to disable."
   },
   "autoLoadScripts": {
     "enable": false,
