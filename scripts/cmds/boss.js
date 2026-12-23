@@ -1,80 +1,65 @@
-
-const request = require("request");
+const axios = require("axios");
 const fs = require("fs-extra");
 const path = require("path");
-const moment = require("moment-timezone");
 
-module.exports.config = {
-  name: "admin",
-  aliases: ["admininfo", "infoadmin"],
-  version: "1.0.1",
-  hasPermssion: 0,
-  credits: "Arman",
-  description: "Show Owner Info",
-  commandCategory: "info",
-  usages: "admin",
-  cooldowns: 2
-};
+module.exports = {
+  config: {
+    name: "boss",
+    aliases: ["owner", "rushan"],
+    version: "1.0",
+    author: "Rushan khan",
+    shortDescription: "Boss information",
+    longDescription: "Shows boss information",
+    category: "info",
+    guide: "{pn}boss"
+  },
 
-module.exports.run = async function({ api, event }) {
-  const cacheDir = path.join(__dirname, "cache");
-  const imagePath = path.join(cacheDir, "owner.jpg");
+  onStart: async function ({ api, event }) {
+    const msg = ` ╭━━━━━━━━━━━━━━━━━━╮
+┃ 👑 𝗕𝗢𝗦𝗦 𝗜𝗡𝗙𝗢
+╰━━━━━━━━━━━━━━━━━━╯
+👤 𝗡𝗮𝗺𝗲 : 𝐑𝐮𝐬𝐡𝐚𝐧 𝐤𝐡𝐚𝐧
+📘 𝗙𝗮𝗰𝗲𝗯𝗼𝗼𝗸 : 𝐓𝐚𝐧𝐯𝐢𝐫 𝐤𝐡𝐚𝐧
+🎵 𝗧𝗶𝗸𝗧𝗼𝗸 : @𝐥𝐢𝐣𝐚 𝐡𝐮𝐛𝐛𝐲
+▶️ 𝗬𝗼𝘂𝗧𝘂𝗯𝗲 : 𝐤𝐡𝐚𝐧 𝐭𝐚𝐬𝐡𝐫𝐢𝐟 𝐪5𝐠
+╭━━━━━━━━━━━━━━━━━━╮
+┃ 💙 𝐑𝐮𝐬𝐡𝐚𝐧
+┃ 👑 𝗕𝗼𝘀𝘀 𝗢𝗳 𝗧𝗵𝗲 𝗕𝗼𝘁
+╰━━━━━━━━━━━━━━━━━━╯`;
 
-  await fs.ensureDir(cacheDir);
+    try {
+      const cacheDir = path.join(__dirname, "cache");
+      const videoPath = path.join(cacheDir, "boss.mp4");
 
-  const time = moment()
-    .tz("Asia/Dhaka")
-    .format("DD/MM/YYYY hh:mm:ss A");
+      if (!fs.existsSync(cacheDir)) {
+        fs.mkdirSync(cacheDir, { recursive: true });
+      }
 
-  const imageUrl = "https://files.catbox.moe/xa1jtz.png";
+      const videoLink = "https://files.catbox.moe/7gw4pu.mp4";
 
-  const body = `
-┌───────────────⭓
-│ 𝗢𝗪𝗡𝗘𝗥 𝗗𝗘𝗧𝗔𝗜𝗟𝗦
-├───────────────
-│ 👤 𝐍𝐚𝐦𝐞 : Ruhsan Khan
-│ 🚹 𝐆𝐞𝐧𝐝𝐞𝐫 : Male
-│ 💼 𝐖𝐨𝐫𝐤 : Doctor
-│ 🎂 𝐀𝐠𝐞 : 25
-│ 🎓 𝐄𝐝𝐮𝐜𝐚𝐭𝐢𝐨𝐧 : Doctor
-│ 🏡 𝐀𝐝𝐝𝐫𝐞𝐬𝐬 : Dhaka
-└───────────────⭓
+      const res = await axios.get(videoLink, {
+        responseType: "arraybuffer"
+      });
 
-┌───────────────⭓
-│ 𝗖𝗢𝗡𝗧𝗔𝗖𝗧 𝗟𝗜𝗡𝗞𝗦
-├───────────────
-│ 📘 Facebook:
-│ https://www.facebook.com/profile.php?id=61597153208109
-└───────────────⭓
+      fs.writeFileSync(videoPath, Buffer.from(res.data));
 
-┌───────────────⭓
-│ 🕒 𝗨𝗣𝗗𝗔𝗧𝗘𝗗 𝗧𝗜𝗠𝗘
-├───────────────
-│ ${time}
-└───────────────⭓
-`;
-
-  request(imageUrl)
-    .on("error", async (err) => {
-      console.error("Image Download Error:", err);
-      return api.sendMessage(body, event.threadID, event.messageID);
-    })
-    .pipe(fs.createWriteStream(imagePath))
-    .on("finish", () => {
       api.sendMessage(
         {
-          body,
-          attachment: fs.createReadStream(imagePath)
+          body: msg,
+          attachment: fs.createReadStream(videoPath)
         },
         event.threadID,
-        (err) => {
-          fs.remove(imagePath).catch(console.error);
-
-          if (err) {
-            console.error("Send Message Error:", err);
+        () => {
+          if (fs.existsSync(videoPath)) {
+            fs.unlinkSync(videoPath);
           }
         },
         event.messageID
       );
-    });
+
+    } catch (e) {
+      api.sendMessage(msg, event.threadID, event.messageID);
+      console.log("BOSS ERROR:", e.message);
+    }
+  }
 };
