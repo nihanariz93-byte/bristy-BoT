@@ -1,70 +1,56 @@
 const axios = require("axios");
+const request = require("request");
 const fs = require("fs-extra");
-const path = require("path");
+const moment = require("moment-timezone");
 
-module.exports = {
-  config: {
-    name: "boss",
-    aliases: ["owner", "arman"],
-    version: "1.0",
-    author: "Nabil Arman",
-    shortDescription: "Boss information",
-    longDescription: "Shows boss information",
-    category: "info",
-    guide: "{pn}boss"
-  },
+module.exports.config = {
+ name: "admin",
+ aliases: ["admininfo", "infoadmin"],
+ version: "1.0.0",
+ hasPermssion: 0,
+ credits: "Arman",
+ description: "Show Owner Info",
+ commandCategory: "info",
+ usages: "admin",
+ cooldowns: 2
+};
 
-  onStart: async function ({ api, event }) {
-    const msg = ` ╭━━━━━━━━━━━━━━━━━━╮
-┃ 👑 𝗕𝗢𝗦𝗦 𝗜𝗡𝗙𝗢
-╰━━━━━━━━━━━━━━━━━━╯
-👤 𝗡𝗮𝗺𝗲 : 𝗡𝗮𝗯𝗶𝗹 𝗔𝗿𝗺𝗮𝗻
-📘 𝗙𝗮𝗰𝗲𝗯𝗼𝗼𝗸 : 𝗡𝗮𝗯𝗶𝗹 𝗔𝗿𝗺𝗮𝗻
-🎵 𝗧𝗶𝗸𝗧𝗼𝗸 : @𝗻𝗮𝗯𝗶𝗹.𝗮𝗿𝗺𝗮𝗻𝟴𝟬
-▶️ 𝗬𝗼𝘂𝗧𝘂𝗯𝗲 : 𝗡𝗮𝗯𝗶𝗹𝗔𝗿𝗺𝗮𝗻-𝗶𝟯𝗳
-╭━━━━━━━━━━━━━━━━━━╮
-┃ 💙 𝗡𝗮𝗯𝗶𝗹 𝗔𝗿𝗺𝗮𝗻
-┃ 👑 𝗕𝗼𝘀𝘀 𝗢𝗳 𝗧𝗵𝗲 𝗕𝗼𝘁
-╰━━━━━━━━━━━━━━━━━━╯ `;
+module.exports.run = async function({ api, event }) {
+ const time = moment().tz("Asia/Dhaka").format("DD/MM/YYYY hh:mm:ss A");
 
-    try {
-      const cacheDir = path.join(__dirname, "cache");
-      const videoPath = path.join(cacheDir, "boss.mp4");
+ const callback = () => api.sendMessage({
+ body: `
+┌───────────────⭓
+│ 𝗢𝗪𝗡𝗘𝗥 𝗗𝗘𝗧𝗔𝗜𝗟𝗦
+├───────────────
+│👤 𝐍𝐚𝐦𝐞 : Ruhsan Khan
+│🚹 𝐆𝐞𝐧𝐝𝐞𝐫 : Male
+│💼 𝐖𝐨𝐫𝐤 : Doctor
+│🎂 𝐀𝐠𝐞 : 25
+│🎓 𝐄𝐝𝐮𝐜𝐚𝐭𝐢𝐨𝐧 : Doctor
+│🏡 𝐀𝐝𝐝𝐫𝐞𝐬𝐬 : Dhaka
+└───────────────⭓
 
-      if (!fs.existsSync(cacheDir)) {
-        fs.mkdirSync(cacheDir, { recursive: true });
-      }
+┌───────────────⭓
+│ 𝗖𝗢𝗡𝗧𝗔𝗖𝗧 𝗟𝗜𝗡𝗞𝗦
+├───────────────
+│📘 𝗙𝗮𝗰𝗲𝗯𝗼𝗼𝗸:
+│https://www.facebook.com/profile.php?id=61597153208109
+└───────────────⭓
 
-      const videoLink = "https://files.catbox.moe/5slvhf.png";
+┌───────────────⭓
+│ 🕒 𝗨𝗽𝗱𝗮𝘁𝗲𝗱 𝗧𝗶𝗺𝗲
+├───────────────
+│ ${time}
+└───────────────⭓
+ `,
+ attachment: fs.createReadStream(__dirname + "/cache/owner.jpg")
+ }, event.threadID, () => {
+  if (fs.existsSync(__dirname + "/cache/owner.jpg"))
+   fs.unlinkSync(__dirname + "/cache/owner.jpg");
+ });
 
-      const res = await axios.get(videoLink, {
-        responseType: "arraybuffer"
-      });
-
-      fs.writeFileSync(videoPath, Buffer.from(res.data));
-
-      api.sendMessage(
-        {
-          body: msg,
-          attachment: fs.createReadStream(videoPath)
-        },
-        event.threadID,
-        () => {
-          if (fs.existsSync(videoPath)) {
-            fs.unlinkSync(videoPath);
-          }
-        },
-        event.messageID
-      );
-
-    } catch (e) {
-      api.sendMessage(
-        msg,
-        event.threadID,
-        event.messageID
-      );
-
-      console.log("BOSS ERROR:", e.message);
-    }
-  }
+ return request("https://files.catbox.moe/xa1jtz.png")
+ .pipe(fs.createWriteStream(__dirname + '/cache/owner.jpg'))
+ .on('close', () => callback());
 };
