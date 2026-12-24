@@ -1,59 +1,100 @@
+
 module.exports.config = {
   name: "bet",
-  version: "3.0",
-  author: "MOHAMMAD AKASH",
+  version: "3.1",
+  author: "Arman",
   role: 0,
   category: "economy",
-  shortDescription: "Casino betting game"
+  shortDescription: "Casino Betting Game"
 };
 
 module.exports.onStart = async function ({ api, event, args, usersData }) {
   const { senderID, threadID, messageID } = event;
 
   if (!args[0])
-    return api.sendMessage("🎰 Usage: bet <amount>", threadID, messageID);
+    return api.sendMessage(
+`╔════════════════════╗
+║       🎰 CASINO BET
+╠════════════════════╣
+║
+║  ✦ Usage: bet <amount>
+║  ✦ Example: bet 100
+║
+╚════════════════════╝`,
+      threadID, messageID
+    );
 
   const bet = parseInt(args[0]);
-  if (!bet || bet <= 0)
-    return api.sendMessage("❌ Invalid bet amount!", threadID, messageID);
+
+  if (!Number.isSafeInteger(bet) || bet <= 0)
+    return api.sendMessage(
+      "❌ Invalid bet amount!",
+      threadID, messageID
+    );
 
   const userData = await usersData.get(senderID);
   let balance = userData?.data?.money ?? 100;
 
   if (balance < bet)
-    return api.sendMessage(`❌ Not enough balance!\n🏦 Balance: ${balance}$`, threadID, messageID);
+    return api.sendMessage(
+`╔════════════════════╗
+║       ❌ INSUFFICIENT
+╠════════════════════╣
+║
+║  💰 Balance: ${balance}$
+║  🎰 Bet: ${bet}$
+║
+╚════════════════════╝`,
+      threadID, messageID
+    );
 
   const outcomes = [
-    { text: "💥 You lost everything!", multiplier: 0 },
-    { text: "😞 You got back half.", multiplier: 0.5 },
-    { text: "🟡 You broke even.", multiplier: 1 },
-    { text: "🟢 You doubled your money!", multiplier: 2 },
-    { text: "🔥 You tripled your bet!", multiplier: 3 },
-    { text: "🎉 JACKPOT! 10x reward!", multiplier: 10 }
+    { text: "💥 YOU LOST!", multiplier: 0 },
+    { text: "😞 HALF RETURN!", multiplier: 0.5 },
+    { text: "🟡 BREAK EVEN!", multiplier: 1 },
+    { text: "🟢 DOUBLE WIN!", multiplier: 2 },
+    { text: "🔥 TRIPLE WIN!", multiplier: 3 },
+    { text: "🎉 JACKPOT!", multiplier: 10 }
   ];
 
-  const win = Math.random() < 0.6;
-  let selected;
-
-  if (win) {
-    const winOutcomes = outcomes.filter(o => o.multiplier > 0);
-    selected = winOutcomes[Math.floor(Math.random() * winOutcomes.length)];
-  } else {
-    const loseOutcomes = outcomes.filter(o => o.multiplier === 0);
-    selected = loseOutcomes[Math.floor(Math.random() * loseOutcomes.length)];
-  }
+  const selected = outcomes[
+    Math.floor(Math.random() * outcomes.length)
+  ];
 
   const reward = Math.floor(bet * selected.multiplier);
+  const profit = reward - bet;
   balance = balance - bet + reward;
 
-  await usersData.set(senderID, { data: { ...userData.data, money: balance } });
+  await usersData.set(senderID, {
+    data: {
+      ...userData.data,
+      money: balance
+    }
+  });
+
+  const status = profit > 0
+    ? "🏆 WINNER"
+    : profit === 0
+      ? "🤝 DRAW"
+      : "💔 LOSER";
 
   const msg =
-`${selected.text}
+`╔════════════════════╗
+║       🎰 CASINO RESULT
+╠════════════════════╣
+║
+║    ${selected.text}
+║
+╠════════════════════╣
+║  👤 Player: ${senderID}
+║  🎲 Bet: ${bet}$
+║  💵 Reward: ${reward}$
+║  📊 Profit: ${profit}$
+║
+╠════════════════════╣
+║  ${status}
+║  💰 Balance: ${balance}$
+╚════════════════════╝`;
 
-🎰 You bet: ${bet}$
-💸 You won: ${reward}$
-💰 New balance: ${balance}$`;
-
-  api.sendMessage(msg, threadID, messageID);
+  return api.sendMessage(msg, threadID, messageID);
 };
